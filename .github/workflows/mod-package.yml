@@ -33,6 +33,9 @@ jobs:
           $suffix = if ($env:GITHUB_REF_TYPE -eq 'tag') { '' } else { "_$(Get-Date -Format 'yyyy.M').$((git rev-list --count --since="$(Get-Date -Day 1 -Format yyyy-MM-dd)" HEAD))" }
           $artifact = "${env:MOD_NAME}_v${version}_${env:TARGET_PLATFORM}_${env:TARGET_ARCH}${suffix}.zip"
           Get-ChildItem build/install -Recurse -Filter *.pdb | Remove-Item -Force
+          foreach ($required in @('build/install/bin/x64/winmm.dll', 'build/install/red4ext/RED4ext.dll')) {
+            if (-not (Test-Path -LiteralPath $required)) { throw "Missing package input: $required" }
+          }
           Compress-Archive -Path build/install/* -DestinationPath $artifact -CompressionLevel Optimal -Force
           "artifact=$artifact" >> $env:GITHUB_OUTPUT
       - uses: actions/upload-artifact@v4
